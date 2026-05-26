@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Форма регистрации научной работы</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-container, .list-container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #2c3e50;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      box-sizing: border-box;
+      transition: border-color 0.3s;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: #3498db;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+    }
+
+    .radio-option input {
+      margin-right: 8px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background-color: #3498db;
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .submit-btn:hover {
+      background-color: #2980b9;
+    }
+
+    .messages {
+      margin-bottom: 20px;
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .alert-success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .statement-item {
+      background: #f8f9fa;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #3498db;
+    }
+
+    .statement-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .statement-name {
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .statement-type {
+      background: #3498db;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .statement-details {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .empty-list {
+      text-align: center;
+      color: #666;
+      font-style: italic;
+      padding: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Форма -->
+    <div class="form-container">
+      <h2>Регистрация научной работы</h2>
+      
+      <!-- Сообщения -->
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags %}{{ message.tags }}{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="POST" action="{% url 'applic' %}">
+        {% csrf_token %}
+        
+        <!-- Тип работы -->
+        <div class="form-group">
+          <label>Тип работы:</label>
+          <div class="radio-group">
+            {% for value, text in form.work_type.field.choices %}
+            <div class="radio-option">
+              <input type="radio" id="work_type_{{ forloop.counter }}" name="work_type" value="{{ value }}" 
+                     {% if form.work_type.value == value %}checked{% endif %} required>
+              <label for="work_type_{{ forloop.counter }}">{{ text }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Направление -->
+        <div class="form-group">
+          <label for="id_direction">Направление:</label>
+          {{ form.direction }}
+        </div>
+
+        <!-- ФИО -->
+        <div class="form-group">
+          <label for="id_fullname">ФИО:</label>
+          {{ form.fullname }}
+        </div>
+
+        <!-- Форма обучения -->
+        <div class="form-group">
+          <label for="id_form_of_education">Форма обучения:</label>
+          {{ form.form_of_education }}
+        </div>
+
+        <!-- Научный руководитель -->
+        <div class="form-group">
+          <label for="id_head">Научный руководитель:</label>
+          {{ form.head }}
+        </div>
+
+        <!-- Тема работы -->
+        <div class="form-group">
+          <label for="id_topic">Тема работы:</label>
+          {{ form.topic }}
+        </div>
+
+        <!-- Согласовано с руководителем -->
+        <div class="form-group">
+          <label>Согласовано с руководителем:</label>
+          <div class="radio-group">
+            {% for value, text in form.approved.field.choices %}
+            <div class="radio-option">
+              <input type="radio" id="approved_{{ value }}" name="approved" value="{{ value }}" 
+                     {% if form.approved.value == value %}checked{% endif %} required>
+              <label for="approved_{{ value }}">{{ text }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Наличие заявления -->
+        <div class="form-group">
+          <label>Наличие заявления:</label>
+          <div class="radio-group">
+            {% for value, text in form.statement.field.choices %}
+            <div class="radio-option">
+              <input type="radio" id="statement_{{ value }}" name="statement" value="{{ value }}" 
+                     {% if form.statement.value == value %}checked{% endif %} required>
+              <label for="statement_{{ value }}">{{ text }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Группа -->
+        <div class="form-group">
+          <label for="id_group">Группа:</label>
+          {{ form.group }}
+        </div>
+
+        <button type="submit" class="submit-btn">Отправить заявление</button>
+      </form>
+    </div>
+
+    <!-- Список заявлений -->
+    <div class="list-container">
+      <h2>Список заявлений</h2>
+      
+      {% if statements %}
+        {% for statement in statements %}
+        <div class="statement-item">
+          <div class="statement-header">
+            <div class="statement-name">{{ statement.fullname }}</div>
+            <div class="statement-type">{{ statement.get_work_type_display }}</div>
+          </div>
+          <div class="statement-details">
+            <strong>Группа:</strong> {{ statement.group }}<br>
+            <strong>Направление:</strong> {{ statement.get_direction_display }}<br>
+            <strong>Тема:</strong> {{ statement.topic }}<br>
+            <strong>Руководитель:</strong> {{ statement.head }}<br>
+            <strong>Согласовано:</strong> {{ statement.get_approved_display }}<br>
+            <strong>Заявление:</strong> {{ statement.get_statement_display }}<br>
+            <strong>Дата:</strong> {{ statement.created_at|date:"d.m.Y H:i" }}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-list">
+          Пока нет сохраненных заявлений
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</body>
+</html>

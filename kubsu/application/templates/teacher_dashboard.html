@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Панель преподавателя</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 22px;
+      color: #1f2933;
+      background: #f3f7fa;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container {
+      width: min(100%, 1500px);
+      margin: 0 auto;
+    }
+
+    .header,
+    .stat-card,
+    .export-section,
+    .table-container {
+      background: #fff;
+      border: 1px solid #dce7ee;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(32, 56, 72, 0.08);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #174761;
+      font-size: 24px;
+    }
+
+    h3 {
+      margin: 0 0 14px;
+      color: #174761;
+      font-size: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      text-align: center;
+    }
+
+    .stat-number {
+      color: #174761;
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      margin-top: 4px;
+      color: #5d6d7a;
+      font-size: 14px;
+    }
+
+    .export-section {
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+
+    .back-btn,
+    .export-btn,
+    .docx-btn,
+    .delete-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 7px 12px;
+      border: none;
+      border-radius: 7px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .back-btn { background: #2f79a0; }
+    .export-btn { background: #207245; }
+    .docx-btn { background: #255ea8; }
+    .delete-btn { background: #c43d31; }
+
+    .back-btn:hover,
+    .export-btn:hover,
+    .docx-btn:hover,
+    .delete-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.94);
+    }
+
+    .table-container {
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      min-width: 1320px;
+      border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 10px;
+      border: 1px solid #d7e1e8;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #174761;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .data-table tr:nth-child(even) { background: #f8fbfd; }
+
+    .edit-input,
+    .edit-select {
+      width: 100%;
+      min-width: 130px;
+      padding: 7px 8px;
+      border: 1px solid #cbd9e2;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .messages { margin-bottom: 18px; }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .alert-success {
+      background: #e7f6ec;
+      color: #166534;
+      border: 1px solid #b7e2c2;
+    }
+
+    .alert-error {
+      background: #fdecec;
+      color: #991b1b;
+      border: 1px solid #f7b7b7;
+    }
+
+    .delete-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 35, 48, 0.48);
+    }
+
+    .delete-modal-content {
+      width: min(92vw, 420px);
+      margin: 16vh auto 0;
+      padding: 22px;
+      border-radius: 10px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .cancel-delete {
+      min-height: 34px;
+      padding: 7px 12px;
+      border: none;
+      border-radius: 7px;
+      background: #6b7c88;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 14px; }
+      .header { align-items: flex-start; flex-direction: column; }
+      h1 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Панель преподавателя - заявления студентов</h1>
+      <a href="{% url 'student_form' %}" class="back-btn">Назад к форме</a>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-number">{{ total_count }}</div>
+        <div class="stat-label">Всего заявлений</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ approved_count }}</div>
+        <div class="stat-label">Согласовано с руководителем</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ statement_count }}</div>
+        <div class="stat-label">С заявлениями</div>
+      </div>
+    </div>
+
+    <div class="export-section">
+      <h3>Экспорт данных</h3>
+      <a href="{% url 'export_excel' %}" class="export-btn">Скачать Excel таблицу</a>
+    </div>
+
+    <div class="table-container">
+      <h3>Все заявления</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Направление</th>
+            <th>ФИО студента</th>
+            <th>Степень</th>
+            <th>Должность</th>
+            <th>ФИО руководителя</th>
+            <th>Тема</th>
+            <th>Вид работы</th>
+            <th>Другое</th>
+            <th>Согласовано</th>
+            <th>Заявление</th>
+            <th>Группа</th>
+            <th>Форма обучения</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for statement in statements %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>
+              <select class="edit-select" data-field="program" data-id="{{ statement.id }}">
+                {% for program in programs %}
+                <option value="{{ program.id }}" {% if statement.student.program_id == program.id %}selected{% endif %}>{{ program.program_code }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>{{ statement.fullname }}</td>
+            <td>
+              <input type="text" class="edit-input" data-field="supervisor_degree" data-id="{{ statement.id }}" value="{{ statement.supervisor_degree }}">
+            </td>
+            <td>
+              <input type="text" class="edit-input" data-field="supervisor_position" data-id="{{ statement.id }}" value="{{ statement.supervisor_position }}">
+            </td>
+            <td>
+              <input type="text" class="edit-input" data-field="supervisor_fullname" data-id="{{ statement.id }}" value="{{ statement.supervisor_fullname }}">
+            </td>
+            <td>
+              <input type="text" class="edit-input" data-field="topic" data-id="{{ statement.id }}" value="{{ statement.topic }}">
+            </td>
+            <td>
+              <select class="edit-select" data-field="work_type" data-id="{{ statement.id }}">
+                {% for work_type in work_types %}
+                <option value="{{ work_type.id }}" {% if statement.work_type_id == work_type.id %}selected{% endif %}>{{ work_type.work_type_name }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <input type="text" class="edit-input" data-field="other_work_type" data-id="{{ statement.id }}" value="{{ statement.other_work_type }}" placeholder="Если выбрано другое">
+            </td>
+            <td>
+              <select class="edit-select" data-field="approved" data-id="{{ statement.id }}">
+                {% for value, text in statement.YES_NO_CHOICES %}
+                <option value="{{ value }}" {% if statement.approved == value %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <select class="edit-select" data-field="statement" data-id="{{ statement.id }}">
+                {% for value, text in statement.YES_NO_CHOICES %}
+                <option value="{{ value }}" {% if statement.statement == value %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <select class="edit-select" data-field="group" data-id="{{ statement.id }}">
+                {% for group in groups %}
+                <option value="{{ group.id }}" {% if statement.student.group_id == group.id %}selected{% endif %}>{{ group.group_name }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <select class="edit-select" data-field="education_basis" data-id="{{ statement.id }}">
+                {% for value, text in funding_choices %}
+                <option value="{{ value }}" {% if statement.form_of_education == value %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <div class="actions">
+                <a class="docx-btn" href="{% url 'download_statement_docx' statement.id %}">Заявление</a>
+                <button class="delete-btn" onclick="showDeleteModal({{ statement.id }}, '{{ statement.fullname|escapejs }}')">Удалить</button>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="14" style="text-align: center; color: #667784;">Нет заявлений</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="deleteModal" class="delete-modal">
+    <div class="delete-modal-content">
+      <h3>Подтверждение удаления</h3>
+      <p>Удалить заявление студента <strong id="studentName"></strong>?</p>
+      <div class="modal-buttons">
+        <form id="deleteForm" method="POST">
+          {% csrf_token %}
+          <button type="submit" class="delete-btn">Удалить</button>
+        </form>
+        <button class="cancel-delete" onclick="hideDeleteModal()">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showDeleteModal(statementId, studentName) {
+      document.getElementById('studentName').textContent = studentName;
+      document.getElementById('deleteForm').action = `/teacher/delete/${statementId}/`;
+      document.getElementById('deleteModal').style.display = 'block';
+    }
+
+    function hideDeleteModal() {
+      document.getElementById('deleteModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('deleteModal');
+      if (event.target === modal) {
+        hideDeleteModal();
+      }
+    };
+
+    document.addEventListener('change', function(e) {
+      if (e.target.classList.contains('edit-select') || e.target.classList.contains('edit-input')) {
+        const field = e.target.dataset.field;
+        const statementId = e.target.dataset.id;
+        const value = e.target.value;
+
+        fetch(`/teacher/quick-edit/${statementId}/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: `field=${encodeURIComponent(field)}&value=${encodeURIComponent(value)}`
+        })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.status === 'success') {
+            showNotification('Изменения сохранены', 'success');
+          } else {
+            showNotification('Ошибка при сохранении', 'error');
+          }
+        })
+        .catch(() => showNotification('Ошибка при сохранении', 'error'));
+      }
+    });
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i += 1) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    function showNotification(message, type) {
+      const notification = document.createElement('div');
+      notification.className = `alert alert-${type}`;
+      notification.textContent = message;
+      notification.style.position = 'fixed';
+      notification.style.top = '20px';
+      notification.style.right = '20px';
+      notification.style.zIndex = '1001';
+      document.body.appendChild(notification);
+      setTimeout(() => notification.remove(), 2400);
+    }
+  </script>
+</body>
+</html>

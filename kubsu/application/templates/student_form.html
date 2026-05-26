@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Подача заявления</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      color: #1f2933;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #eef5f9 0%, #ffffff 42%, #d8e8f2 100%);
+    }
+
+    .form-container {
+      width: 100%;
+      max-width: 760px;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(26, 82, 118, 0.14);
+      border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(20, 50, 70, 0.13);
+    }
+
+    .university-header {
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(26, 82, 118, 0.18);
+      text-align: center;
+    }
+
+    .university-title {
+      margin: 0;
+      color: #174761;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .university-subtitle {
+      margin-top: 8px;
+      color: #2e6f8f;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    h2 {
+      margin: 0 0 24px;
+      color: #174761;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+    .wide { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #174761;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      min-height: 45px;
+      padding: 11px 12px;
+      border: 1px solid #cfdce5;
+      border-radius: 9px;
+      background: #fff;
+      color: #1f2933;
+      font-size: 15px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: #2e6f8f;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(46, 111, 143, 0.13);
+    }
+
+    .work-type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice-card {
+      position: relative;
+      min-height: 58px;
+    }
+
+    .choice-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .choice-card label {
+      height: 100%;
+      margin: 0;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      border: 1px solid #cfdce5;
+      border-radius: 10px;
+      background: #f8fbfd;
+      color: #243b4a;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    .choice-card input:checked + label {
+      border-color: #174761;
+      background: #e8f2f7;
+      color: #12384d;
+      box-shadow: inset 0 0 0 1px #174761;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .radio-option {
+      min-width: 130px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #cfdce5;
+      border-radius: 9px;
+      background: #f8fbfd;
+    }
+
+    .radio-option label {
+      margin: 0;
+      color: #243b4a;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hint {
+      margin-top: 6px;
+      color: #6b7c88;
+      font-size: 13px;
+    }
+
+    .errorlist {
+      margin: 7px 0 0;
+      padding-left: 18px;
+      color: #b42318;
+      font-size: 13px;
+    }
+
+    .messages { margin-bottom: 18px; }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .alert-success {
+      background: #e7f6ec;
+      color: #166534;
+      border: 1px solid #b7e2c2;
+    }
+
+    .alert-error {
+      background: #fdecec;
+      color: #991b1b;
+      border: 1px solid #f7b7b7;
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 10px;
+      background: #174761;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: #12384d;
+      transform: translateY(-1px);
+    }
+
+    .teacher-link {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #f4f8fb;
+      text-align: center;
+    }
+
+    .teacher-link a {
+      color: #174761;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 14px; }
+      .form-container { padding: 22px 16px; }
+      .form-grid, .work-type-grid { grid-template-columns: 1fr; }
+      .university-title { font-size: 18px; }
+      h2 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <div class="university-header">
+      <div class="university-title">Кубанский государственный университет</div>
+      <div class="university-subtitle">Факультет компьютерных технологий и прикладной математики</div>
+    </div>
+
+    <h2>Подача заявления на научную работу</h2>
+
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group wide">
+        <label>Тип работы</label>
+        <div class="work-type-grid">
+          {% for value, text in form.work_type.field.choices %}
+          <div class="choice-card">
+            <input type="radio" id="work_type_{{ value }}" name="work_type" value="{{ value }}"
+                   {% if form.work_type.value|stringformat:"s" == value|stringformat:"s" or not form.work_type.value and forloop.first %}checked{% endif %} required>
+            <label for="work_type_{{ value }}">{{ text }}</label>
+          </div>
+          {% endfor %}
+        </div>
+        {{ form.work_type.errors }}
+      </div>
+
+      <div class="form-group wide" id="otherWorkTypeGroup">
+        <label for="id_other_work_type">Другой тип работы</label>
+        {{ form.other_work_type }}
+        <div class="hint">Укажите ваш тип работы.</div>
+        {{ form.other_work_type.errors }}
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="id_direction">Направление</label>
+          {{ form.direction }}
+          {{ form.direction.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_group">Группа</label>
+          {{ form.group }}
+          {{ form.group.errors }}
+        </div>
+
+        <div class="form-group wide">
+          <label for="id_fullname">ФИО студента</label>
+          {{ form.fullname }}
+          {{ form.fullname.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_form_of_education">Форма обучения</label>
+          {{ form.form_of_education }}
+          {{ form.form_of_education.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_supervisor_degree">Ученая степень руководителя</label>
+          {{ form.supervisor_degree }}
+          {{ form.supervisor_degree.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_supervisor_position">Должность руководителя</label>
+          {{ form.supervisor_position }}
+          {{ form.supervisor_position.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_supervisor_fullname">ФИО руководителя</label>
+          {{ form.supervisor_fullname }}
+          {{ form.supervisor_fullname.errors }}
+        </div>
+
+        <div class="form-group wide">
+          <label for="id_topic">Тема работы</label>
+          {{ form.topic }}
+          {{ form.topic.errors }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Согласовано с руководителем</label>
+        <div class="radio-group">
+          {% for value, text in form.approved.field.choices %}
+          <div class="radio-option">
+            <input type="radio" id="approved_{{ value }}" name="approved" value="{{ value }}"
+                   {% if form.approved.value == value or not form.approved.value and value == 'no' %}checked{% endif %} required>
+            <label for="approved_{{ value }}">{{ text }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Наличие заявления</label>
+        <div class="radio-group">
+          {% for value, text in form.statement.field.choices %}
+          <div class="radio-option">
+            <input type="radio" id="statement_{{ value }}" name="statement" value="{{ value }}"
+                   {% if form.statement.value == value or not form.statement.value and value == 'no' %}checked{% endif %} required>
+            <label for="statement_{{ value }}">{{ text }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">Отправить заявление</button>
+    </form>
+
+    <div class="teacher-link">
+      <a href="{% url 'teacher_dashboard' %}">Перейти к таблице заявлений</a>
+    </div>
+  </div>
+
+  <script>
+    const otherGroup = document.getElementById('otherWorkTypeGroup');
+    const otherInput = document.getElementById('id_other_work_type');
+    const workTypeInputs = document.querySelectorAll('input[name="work_type"]');
+
+    function toggleOtherWorkType() {
+      const selected = document.querySelector('input[name="work_type"]:checked');
+      const selectedLabel = selected ? document.querySelector(`label[for="${selected.id}"]`) : null;
+      const isOther = selectedLabel && selectedLabel.textContent.trim() === 'Другое';
+      otherGroup.style.display = isOther ? 'block' : 'none';
+      otherInput.required = isOther;
+      if (!isOther) {
+        otherInput.value = '';
+      }
+    }
+
+    workTypeInputs.forEach((input) => input.addEventListener('change', toggleOtherWorkType));
+    toggleOtherWorkType();
+  </script>
+</body>
+</html>
